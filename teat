@@ -1,0 +1,259 @@
+-- Script Path: game:GetService("ReplicatedStorage").Controllers.AdminPanelController
+-- Took 0s to decompile.
+-- Executor: Potassium (v1.8.3)
+
+local v1 = game:GetService("ReplicatedStorage")
+local v_u_2 = game:GetService("Players")
+require(v1.Packages.Synchronizer)
+local v3 = require(v1.Packages.TopbarPlus)
+local v_u_4 = require(v1.Packages.Timer)
+local v_u_5 = require(v1.Packages.Trove)
+local v6 = require(v1.Packages.Net)
+local v_u_7 = require(v1.Datas.AdminCommands)
+require(v1.Datas.ServerData)
+local v_u_8 = require(v1.Controllers.InterfaceController)
+local v_u_9 = require(v1.Classes.AnimatedButton)
+local v_u_10 = v_u_2.LocalPlayer
+local v11 = v_u_10.PlayerGui
+local v_u_12 = v3.new():setImage(102554277994487, "Selected"):setImage(95529031547606, "Deselected"):setImageScale(0.7):setImageRatio(2):setOrder(2):setEnabled(false)
+local v_u_13 = v11:WaitForChild("AdminPanel").AdminPanel
+local v14 = v_u_13.Content
+local v_u_15 = v_u_13.Header.Close
+local v_u_16 = v_u_13.Profiles
+local v_u_17 = v_u_16.ScrollingFrame
+local v_u_18 = v_u_17.Template
+local v_u_19 = v14.ScrollingFrame
+local v_u_20 = v_u_19.Template
+local v_u_21 = v6:RemoteEvent("AdminPanelService/PlaceCooldownFromChat")
+local v_u_22 = v6:RemoteEvent("AdminPanelService/ExecuteCommand")
+local v_u_23 = v6:RemoteEvent("AdminPanelService/DealWithThis")
+local v_u_24 = v6:RemoteEvent("AdminPanelService/OpenUI")
+local v25 = {}
+local v_u_26 = nil
+local v_u_27 = nil
+local function v_u_31(p28)
+    if p28 == "" then
+        return nil
+    end
+    local v29 = p28:lower()
+    for _, v30 in ipairs(v_u_2:GetPlayers()) do
+        if v30.Name:sub(1, #p28):lower() == v29 then
+            return v30
+        end
+    end
+    return nil
+end
+local function v_u_38(p_u_32, p33)
+    if not p_u_32:GetAttribute("OnCooldown") then
+        p_u_32:SetAttribute("OnCooldown", true)
+        local v_u_34 = v_u_5.new()
+        local v_u_35 = p33
+        local v_u_36 = p_u_32:FindFirstChild("Timer")
+        v_u_36.Visible = true
+        p_u_32.CooldownFrame.Visible = true
+        v_u_34:Add(function()
+            v_u_36.Visible = false
+            p_u_32.CooldownFrame.Visible = false
+            p_u_32:SetAttribute("OnCooldown", false)
+        end)
+        v_u_34:Add(v_u_4.Simple(1, function()
+            v_u_35 = v_u_35 - 1
+            local v37 = v_u_35
+            v_u_36.Text = tostring(v37) .. "s"
+            if v_u_35 <= 0 then
+                v_u_34:Destroy()
+            end
+        end))
+    end
+end
+local function v_u_41()
+    v_u_26 = nil
+    v_u_27 = nil
+    for _, v39 in ipairs(v_u_16.ScrollingFrame:GetChildren()) do
+        if v39:IsA("ImageButton") and v39.Name ~= "Template" then
+            v39.UIStroke.Color = Color3.new(0, 0, 0)
+            v39.UIStroke.Thickness = 1.5
+        end
+    end
+    for _, v40 in ipairs(v_u_19:GetChildren()) do
+        if v40:IsA("ImageButton") and v40.Name ~= "Template" then
+            v40.UIStroke.Color = Color3.new(0, 0, 0)
+            v40.UIStroke.Thickness = 1.5
+        end
+    end
+end
+local function v_u_46(p42)
+    local v43
+    if p42 then
+        v43 = p42.Name or nil
+    else
+        v43 = nil
+    end
+    v_u_27 = v43
+    for _, v44 in ipairs(v_u_19:GetChildren()) do
+        if v44:IsA("ImageButton") and v44.Name ~= "Template" then
+            local v45 = v44 == p42
+            v44.UIStroke.Color = v45 and Color3.new(1, 1, 0) or Color3.new(0, 0, 0)
+            v44.UIStroke.Thickness = v45 and 3 or 1.5
+        end
+    end
+end
+local function v_u_51(p47)
+    local v48
+    if p47 then
+        v48 = v_u_2:FindFirstChild(p47.Name) or nil
+    else
+        v48 = nil
+    end
+    v_u_26 = v48
+    for _, v49 in ipairs(v_u_16.ScrollingFrame:GetChildren()) do
+        if v49:IsA("ImageButton") and v49.Name ~= "Template" then
+            local v50 = v49 == p47
+            v49.UIStroke.Color = v50 and Color3.new(1, 1, 0) or Color3.new(0, 0, 0)
+            v49.UIStroke.Thickness = v50 and 3 or 1.5
+        end
+    end
+end
+local function v_u_58()
+    for _, v52 in ipairs(v_u_19:GetChildren()) do
+        if v52:IsA("ImageButton") and v52.Name ~= "Template" then
+            v52:Destroy()
+        end
+    end
+    for v_u_53, v_u_54 in v_u_7 do
+        local v_u_55 = v_u_20:Clone()
+        v_u_55.Name = v_u_53
+        v_u_55.Command.Text = ";" .. v_u_54.name
+        v_u_55.Icon.Image = v_u_54.icon or v_u_55.Icon.Image
+        v_u_55.Timer.Text = v_u_54.cooldown .. "s"
+        v_u_55.Timer.Visible = false
+        local v56 = v_u_9.new(v_u_55)
+        v56:Animate()
+        v56.OnActivated:Connect(function()
+            v_u_46(v_u_55)
+            if v_u_26 then
+                v_u_22:FireServer(v_u_26, v_u_53)
+                v_u_38(v_u_55, v_u_54.cooldown)
+                v_u_41()
+            end
+        end)
+        v_u_55.Visible = true
+        v_u_55.Parent = v_u_19
+    end
+    local v57 = v_u_8:Register("AdminPanel", v_u_13, "TopQuint")
+    v57:AttachCloseButton(v_u_15)
+    v57:Close()
+    v_u_12.selected:Connect(function()
+        v_u_8:SetState("AdminPanel", true)
+    end)
+    v_u_12.deselected:Connect(function()
+        v_u_8:SetState("AdminPanel", false)
+    end)
+    v_u_12:setEnabled(true)
+    v57.OnOpen:Connect(function()
+        v_u_12:select()
+    end)
+    v57.OnClose:Connect(function()
+        v_u_12:deselect()
+    end)
+end
+local function v_u_63()
+    for _, v59 in ipairs(v_u_16.ScrollingFrame:GetChildren()) do
+        if v59:IsA("ImageButton") and v59.Name ~= "Template" then
+            v59:Destroy()
+        end
+    end
+    for _, v60 in ipairs(v_u_2:GetPlayers()) do
+        local v_u_61 = v_u_18:Clone()
+        v_u_61.Name = v60.Name
+        v_u_61.playerName.Text = v60.Name
+        v_u_61.playerPhoto.Image = ("rbxthumb://type=AvatarHeadShot&id=%*&w=100&h=100"):format(v60.UserId)
+        local v62 = v_u_9.new(v_u_61)
+        v62:Animate()
+        v62.OnActivated:Connect(function()
+            v_u_51(v_u_61)
+            if v_u_27 then
+                v_u_22:FireServer(v_u_26, v_u_27)
+                v_u_38(v_u_19:FindFirstChild(v_u_27), v_u_7[v_u_27].cooldown)
+                v_u_41()
+            end
+        end)
+        v_u_61.Visible = true
+        v_u_61.Parent = v_u_16.ScrollingFrame
+    end
+end
+function v25.Start(_)
+    local v_u_64 = false
+    v_u_24.OnClientEvent:Connect(function()
+        v_u_8:SetState("AdminPanel", true)
+    end)
+    v_u_21.OnClientEvent:Connect(function(p65)
+        v_u_38(v_u_19:FindFirstChild(p65), v_u_7[p65].cooldown)
+        v_u_41()
+    end)
+    v_u_23.OnClientEvent:Connect(function(p66, p67, p68)
+        local v69 = v_u_7[p66]
+        if v69 then
+            local v70 = v69.effects
+            if v70 then
+                v70 = v70[p67]
+            end
+            if v70 then
+                task.spawn(v70, p68)
+            end
+        else
+            return
+        end
+    end)
+    if v_u_10:GetAttribute("AdminCommands") then
+        task.spawn(function()
+            v_u_64 = true
+            v_u_63()
+            v_u_58()
+        end)
+    else
+        v_u_10:GetAttributeChangedSignal("AdminCommands"):Connect(function()
+            if v_u_10:GetAttribute("AdminCommands") then
+                v_u_64 = true
+                v_u_63()
+                v_u_58()
+            end
+        end)
+    end
+    v_u_2.PlayerAdded:Connect(function()
+        if v_u_64 then
+            v_u_63()
+        end
+    end)
+    v_u_2.PlayerRemoving:Connect(function()
+        if v_u_64 then
+            v_u_63()
+        end
+    end)
+    local function v_u_77(p71)
+        local v72 = p71:lower():gsub("^;", "")
+        local v73 = string.split(v72, " ")
+        local v74 = v73[1] or ""
+        local v75 = v73[2] or ""
+        v_u_46(v_u_19:FindFirstChild(v74))
+        if v75 == "" then
+            v_u_51(nil)
+        else
+            local v76 = v_u_31(v75)
+            v_u_51(v76 and v_u_17:FindFirstChild(v76.Name) or nil)
+        end
+    end
+    local v_u_78 = v_u_13.CommandBox:FindFirstChild("TextBox")
+    v_u_78:GetPropertyChangedSignal("Text"):Connect(function()
+        v_u_77(v_u_78.Text)
+    end)
+    v_u_78.FocusLost:Connect(function(p79)
+        if p79 and (v_u_27 and v_u_26) then
+            v_u_22:FireServer(v_u_26, v_u_27)
+            v_u_38(v_u_19:FindFirstChild(v_u_27), v_u_7[v_u_27].cooldown)
+            v_u_78.Text = ""
+            v_u_41()
+        end
+    end)
+end
+return v25
